@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NetFilla">
+  <title>NetFilla</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/app-icon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="bg-[#09090b] text-zinc-100">
+  <!-- GLOBAL LOADING OVERLAY -->
+  <div id="global-loader" class="fixed inset-0 z-[1000] bg-[#09090b] flex flex-col items-center justify-center gap-4">
+    <div class="text-3xl font-bold tracking-tight text-white">NetFilla<span class="text-[#e50914]">.</span></div>
+    <div class="w-6 h-6 border-2 border-[#e50914] border-t-transparent rounded-full animate-spin"></div>
+    <p id="loader-subtitle" class="text-zinc-400 text-xs">Loading your library...</p>
+  </div>
+
+  <!-- BACKEND UNAVAILABLE / NOT CONFIGURED SCREEN -->
+  <div id="status-screen" class="hidden fixed inset-0 z-[100] bg-[#09090b] flex items-center justify-center p-5">
+    <div class="w-full max-w-sm surface-panel rounded-xl p-6 text-center">
+      <div class="text-2xl font-bold tracking-tight text-white mb-2">NetFilla<span class="text-[#e50914]">.</span></div>
+      <h2 id="status-screen-title" class="text-lg font-semibold text-white mb-1.5">Library Unavailable</h2>
+      <p id="status-screen-message" class="text-zinc-400 text-sm mb-5">Could not load your media library right now.</p>
+      <button type="button" id="status-retry-btn" class="w-full bg-white hover:bg-zinc-200 text-black font-semibold py-2.5 rounded-md text-sm transition">
+        Retry
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="main-app" class="hidden">
+    <!-- TOP BAR -->
+    <header class="app-header pt-safe" id="app-header">
+      <div class="flex items-center gap-8 pointer-events-auto">
+        <button type="button" data-jump-tab="home" class="brand-mark">
+          <span>NetFilla</span><span class="brand-dot" aria-hidden="true"></span>
+        </button>
+
+        <nav class="hidden md:flex items-center gap-6" id="desktop-top-nav" aria-label="Main navigation">
+          <button type="button" data-tab="home" class="top-nav-link active">Home</button>
+          <button type="button" data-tab="movies" class="top-nav-link">Movies</button>
+          <button type="button" data-tab="series" class="top-nav-link">Web Series</button>
+          <button type="button" data-tab="livetv" class="top-nav-link">Live TV</button>
+          <button type="button" data-tab="my-list" class="top-nav-link">My List</button>
+        </nav>
+      </div>
+
+      <div class="pointer-events-auto flex items-center gap-2.5">
+        <div id="sync-banner" class="hidden items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-900/90 border border-white/10 text-[11px] text-zinc-300">
+          <span class="w-2.5 h-2.5 border-2 border-[#e50914] border-t-transparent rounded-full animate-spin flex-shrink-0"></span>
+          <span id="sync-banner-text" class="truncate max-w-[180px]">Syncing...</span>
+        </div>
+
+        <button type="button" id="header-search-btn" class="header-search-pill" title="Search (/)" aria-label="Search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="hidden sm:inline text-xs text-zinc-400">Search</span>
+          <kbd class="hidden md:inline-block text-[10px] text-zinc-500 border border-white/10 rounded px-1">/</kbd>
+        </button>
+
+        <button type="button" id="header-account-btn" class="header-pill" title="Profile">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="header-account-label">NetFilla</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. HOME VIEW -->
+    <main id="view-home" class="app-view active !pt-0">
+      <section id="home-hero" class="relative w-full min-h-[58vh] md:min-h-[70vh] bg-zinc-950 overflow-hidden flex flex-col justify-end">
+        <img id="home-hero-img" src="" alt="" class="absolute inset-0 w-full h-full object-cover object-center opacity-80 transition-opacity duration-500">
+        <div class="absolute inset-0 hero-scrim pointer-events-none"></div>
+
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-5 md:px-9 pb-8 md:pb-12 pt-24 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div class="max-w-xl">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="w-1 h-3.5 bg-[#e50914] rounded-full"></span>
+              <span id="home-hero-badge" class="text-xs font-medium text-zinc-300 tracking-wide">Featured Movie</span>
+            </div>
+            <h2 id="home-hero-title" class="text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight leading-tight mb-2">Loading Featured</h2>
+            <p id="home-hero-sub" class="text-xs sm:text-sm text-zinc-300 mb-5"></p>
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <button type="button" id="home-hero-play" class="bg-white hover:bg-zinc-200 text-black px-6 py-2.5 rounded-md font-semibold text-sm inline-flex items-center gap-2 transition active:scale-[0.98]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span id="home-hero-play-label">Play</span>
+              </button>
+              <button type="button" id="home-hero-info" class="bg-zinc-800/85 hover:bg-zinc-700/90 text-white border border-white/10 px-4 py-2.5 rounded-md font-medium text-sm inline-flex items-center gap-2 transition active:scale-[0.98]">
+                More Info
+              </button>
+              <button type="button" id="home-hero-mylist" class="bg-zinc-900/85 hover:bg-zinc-800 text-white border border-white/10 px-4 py-2.5 rounded-md font-medium text-sm inline-flex items-center gap-2 transition active:scale-[0.98]">
+                + My List
+              </button>
+            </div>
+          </div>
+
+          <div id="hero-switcher" class="hidden items-center gap-2 self-start md:self-end">
+            <button type="button" id="hero-prev-btn" class="hero-nav-btn" aria-label="Previous featured title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <div id="hero-dots" class="flex items-center gap-1.5"></div>
+            <button type="button" id="hero-next-btn" class="hero-nav-btn" aria-label="Next featured title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-7xl mx-auto flex flex-col gap-9 pb-8 mt-4">
+        <section id="continue-watching-container" class="hidden">
+          <h2 class="text-base md:text-lg font-semibold text-white px-5 md:px-9 mb-3 tracking-tight">Continue Watching</h2>
+          <div id="history-grid" class="flex gap-3.5 overflow-x-auto px-5 md:px-9 pb-1 no-scrollbar"></div>
+        </section>
+
+        <section id="home-top10-container" class="hidden">
+          <div class="flex items-center justify-between px-5 md:px-9 mb-3">
+            <h2 class="text-base md:text-lg font-semibold text-white tracking-tight">Trending Movies</h2>
+            <button type="button" data-jump-tab="movies" class="text-xs font-medium text-zinc-400 hover:text-white transition">Browse Movies →</button>
+          </div>
+          <div id="home-top10-grid" class="flex gap-5 overflow-x-auto pb-3 px-5 md:px-9 no-scrollbar"></div>
+        </section>
+
+        <section id="home-movies-container" class="hidden">
+          <div class="flex items-center justify-between px-5 md:px-9 mb-3">
+            <h2 class="text-base md:text-lg font-semibold text-white tracking-tight">Latest Movies</h2>
+            <button type="button" data-jump-tab="movies" class="text-xs font-medium text-zinc-400 hover:text-white transition">View all →</button>
+          </div>
+          <div id="home-movies-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4 px-5 md:px-9"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 2. MOVIES VIEW -->
+    <main id="view-movies" class="app-view">
+      <div class="max-w-7xl mx-auto px-5 md:px-9">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pt-2">
+          <div class="flex items-baseline gap-3">
+            <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Movies</h1>
+            <span id="movies-count" class="text-xs text-zinc-400">0 titles</span>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="search" id="movies-filter-input" placeholder="Filter movies..." class="flex-1 sm:w-48 bg-[#131318] border border-white/10 rounded-md px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/30">
+            <select id="movies-sort-select" class="browse-sort-select" aria-label="Sort movies">
+              <option value="default">Default Order</option>
+              <option value="latest">Newest Added</option>
+              <option value="rating">Top Rated</option>
+              <option value="az">Title A–Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-4" id="movies-tabs"></div>
+        <div id="movies-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4 pb-6"></div>
+        <div id="movies-empty" class="hidden text-center text-zinc-400 py-14 text-sm"></div>
+        <div id="movies-sentinel" class="h-4"></div>
+        <div id="movies-loader" class="hidden text-center py-4">
+          <div class="animate-spin w-5 h-5 border-2 border-[#e50914] border-t-transparent rounded-full mx-auto"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. WEB SERIES VIEW -->
+    <main id="view-series" class="app-view">
+      <div class="max-w-7xl mx-auto px-5 md:px-9">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pt-2">
+          <div class="flex items-baseline gap-3">
+            <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Web Series</h1>
+            <span id="series-count" class="text-xs text-zinc-400">0 shows</span>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="search" id="series-filter-input" placeholder="Filter series..." class="flex-1 sm:w-48 bg-[#131318] border border-white/10 rounded-md px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/30">
+            <select id="series-sort-select" class="browse-sort-select" aria-label="Sort series">
+              <option value="default">Default Order</option>
+              <option value="latest">Newest Added</option>
+              <option value="rating">Top Rated</option>
+              <option value="az">Title A–Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-4" id="series-tabs"></div>
+        <div id="series-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4 pb-6"></div>
+        <div id="series-empty" class="hidden text-center text-zinc-400 py-14 text-sm"></div>
+        <div id="series-sentinel" class="h-4"></div>
+        <div id="series-loader" class="hidden text-center py-4">
+          <div class="animate-spin w-5 h-5 border-2 border-[#e50914] border-t-transparent rounded-full mx-auto"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 4. LIVE TV VIEW -->
+    <main id="view-livetv" class="app-view">
+      <div class="max-w-7xl mx-auto px-5 md:px-9">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pt-2">
+          <div class="flex items-baseline gap-3">
+            <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Live TV</h1>
+            <span id="livetv-count" class="text-xs text-zinc-400">0 channels</span>
+          </div>
+          <div class="inline-flex rounded-md overflow-hidden border border-white/10 bg-[#131318]">
+            <button type="button" id="livetv-grid-btn" class="px-3 py-1.5 text-xs font-medium bg-white text-black">Grid</button>
+            <button type="button" id="livetv-list-btn" class="px-3 py-1.5 text-xs font-medium text-zinc-300">List</button>
+          </div>
+        </div>
+
+        <div class="mb-4 max-w-md">
+          <input type="search" id="livetv-search-input" placeholder="Filter channels..." class="w-full bg-[#131318] border border-white/10 rounded-md px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-white/30">
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-4" id="livetv-tabs"></div>
+        <div id="livetv-grid" class="pb-6"></div>
+        <div id="livetv-empty" class="hidden text-center text-zinc-400 py-14 text-sm"></div>
+        <div id="livetv-sentinel" class="h-4"></div>
+      </div>
+    </main>
+
+    <!-- SEARCH VIEW -->
+    <main id="view-search" class="app-view !pt-0">
+      <div class="sticky top-0 bg-[#09090b]/95 backdrop-blur-md pt-safe px-5 md:px-9 pb-3.5 z-40 border-b border-white/10">
+        <div class="max-w-4xl mx-auto flex items-center gap-3 mt-2">
+          <button type="button" id="search-back-btn" class="text-zinc-300 hover:text-white p-2 rounded-md hover:bg-white/10" aria-label="Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <div class="flex-1 flex items-center bg-[#131318] rounded-md px-3.5 py-2.5 border border-white/10 focus-within:border-white/30">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="search-input" placeholder="Search movies, series, or Live TV..." class="bg-transparent border-none outline-none text-white w-full ml-2.5 text-sm placeholder-zinc-500">
+          </div>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-5 md:px-9">
+        <div id="search-results-meta" class="pt-4 text-xs text-zinc-400"></div>
+        <div id="search-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4 pt-3 pb-10"></div>
+      </div>
+    </main>
+
+    <!-- 5. MY LIST VIEW -->
+    <main id="view-my-list" class="app-view">
+      <div class="max-w-7xl mx-auto px-5 md:px-9">
+        <div class="flex justify-between items-center mb-5 pt-2">
+          <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">My List</h1>
+          <button type="button" id="clear-mylist-btn" class="text-xs font-medium text-zinc-300 hover:text-white bg-[#131318] px-3.5 py-1.5 rounded-md border border-white/10">Clear All</button>
+        </div>
+        <div id="my-list-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4 pb-10"></div>
+      </div>
+    </main>
+
+    <!-- MOBILE BOTTOM TAB BAR (HIDDEN ON DESKTOP MD+) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 mobile-tab-bar pb-safe flex items-center" id="main-bottom-nav" aria-label="Mobile navigation">
+      <button type="button" data-tab="home" id="nav-home" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" data-tab="movies" id="nav-movies" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+        <span>Movies</span>
+      </button>
+      <button type="button" data-tab="series" id="nav-series" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+        <span>Series</span>
+      </button>
+      <button type="button" data-tab="livetv" id="nav-livetv" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polygon points="10 9 16 12 10 15" fill="currentColor"></polygon></svg>
+        <span>Live TV</span>
+      </button>
+      <button type="button" data-tab="my-list" id="nav-my-list" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
+        <span>My List</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MOVIE / SERIES DETAILS MODAL -->
+  <div id="details-modal" class="hidden fixed inset-0 z-[600] bg-[#09090b] flex-col overflow-y-auto">
+    <div class="relative w-full h-[260px] sm:h-[360px] md:h-[420px] bg-zinc-950 flex-shrink-0">
+      <img id="detail-backdrop" src="" alt="" class="w-full h-full object-cover object-top opacity-80">
+      <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/45 to-black/55 pointer-events-none"></div>
+      <div class="absolute top-0 left-0 right-0 pt-safe px-4 md:px-8 flex items-center z-30 pointer-events-none">
+        <button type="button" id="close-details-btn" class="pointer-events-auto text-white p-2 bg-black/65 rounded-full hover:bg-black/85 border border-white/10 transition" aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative px-5 md:px-9 pb-20 w-full max-w-4xl mx-auto z-20 flex flex-col pt-3">
+      <h1 id="detail-title" class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 leading-tight tracking-tight">Title</h1>
+      <div class="flex items-center flex-wrap gap-2 text-zinc-400 text-xs sm:text-sm mb-5" id="detail-metadata"></div>
+
+      <div class="flex flex-wrap gap-3 mb-5">
+        <button type="button" id="detail-play-btn" class="bg-white hover:bg-zinc-200 text-black font-semibold px-6 py-2.5 rounded-md inline-flex items-center justify-center gap-2 active:scale-[0.98] transition text-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span id="detail-play-label">Play</span>
+        </button>
+        <button type="button" id="detail-restart-btn" class="hidden bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 font-medium px-4 py-2.5 rounded-md active:scale-[0.98] transition text-sm">
+          Play from Start
+        </button>
+        <button type="button" id="detail-vlc-btn" class="hidden bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 font-medium px-4 py-2.5 rounded-md active:scale-[0.98] transition text-sm">
+          Open in VLC
+        </button>
+        <button type="button" id="detail-mylist-btn" class="bg-zinc-900 hover:bg-zinc-800 border border-white/10 px-5 text-white font-medium py-2.5 rounded-md active:scale-[0.98] transition text-sm">
+          + My List
+        </button>
+      </div>
+
+      <p id="detail-overview" class="text-zinc-300 text-sm leading-relaxed mb-3">Loading details...</p>
+      <div class="text-zinc-400 text-xs leading-relaxed space-y-1 mb-6">
+        <p id="detail-cast"></p>
+        <p id="detail-director"></p>
+      </div>
+
+      <div class="flex gap-6 border-b border-white/10 relative mb-4 overflow-x-auto no-scrollbar" id="detail-tabs-container">
+        <button type="button" data-detail-tab="episodes" id="btn-tab-episodes" class="detail-tab hidden">Episodes</button>
+        <button type="button" data-detail-tab="similar" id="btn-tab-similar" class="detail-tab active">More Like This</button>
+      </div>
+
+      <div id="tab-content-episodes" class="hidden flex-col gap-3"></div>
+      <div id="tab-content-similar" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- WEB FALLBACK VIDEO PLAYER MODAL -->
+  <div id="player-modal" class="hidden fixed inset-0 z-[700] bg-black flex-col overflow-hidden">
+    <div class="w-full max-w-full bg-[#0b0b0f] border-b border-white/10 pt-safe px-3 py-2 flex flex-col gap-2 flex-shrink-0">
+      <div class="w-full min-w-0 flex items-center justify-between gap-2">
+        <button type="button" id="player-back-btn" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-md flex-shrink-0 transition" aria-label="Go back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back</span>
+        </button>
+
+        <div class="min-w-0 flex-1">
+          <div id="player-title" class="font-semibold text-white text-sm truncate">Playing</div>
+          <div id="player-subtitle" class="text-[11px] text-zinc-400 truncate"></div>
+        </div>
+
+        <button type="button" id="close-player-btn" class="bg-white/10 hover:bg-white/20 p-2 text-white rounded-md flex-shrink-0 transition" aria-label="Close player" title="Close player">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="w-full min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div class="inline-flex rounded-md overflow-hidden border border-white/10 bg-black/60 flex-shrink-0" title="Switch video player">
+          <button type="button" id="player-mode-movi" class="player-switch-btn active">Movi (MKV)</button>
+          <button type="button" id="player-mode-pro" class="player-switch-btn">Artplayer</button>
+          <button type="button" id="player-mode-classic" class="player-switch-btn">Player 1</button>
+        </div>
+
+        <select id="player-audio-select" class="player-ctrl-select flex-shrink-0" title="Audio track" aria-label="Audio track"></select>
+        <select id="player-sub-select" class="player-ctrl-select flex-shrink-0" title="Subtitles" aria-label="Subtitles"></select>
+        <button type="button" id="player-sub-file-btn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap flex-shrink-0" title="Load SRT or VTT subtitle file">+ Sub</button>
+        <input type="file" id="player-sub-file-input" accept=".srt,.vtt" class="hidden">
+        <select id="player-quality-select" class="hidden player-ctrl-select flex-shrink-0" title="Quality" aria-label="Quality"></select>
+
+        <button type="button" id="player-prev-btn" class="hidden bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap flex-shrink-0">Prev</button>
+        <button type="button" id="player-next-btn" class="hidden bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap flex-shrink-0">Next</button>
+        <button type="button" id="player-vlc-btn" class="hidden bg-zinc-800 hover:bg-zinc-700 text-white px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap flex-shrink-0">Open in VLC</button>
+        <button type="button" id="player-outplayer-btn" class="hidden bg-zinc-800 hover:bg-zinc-700 text-white px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap flex-shrink-0">Outplayer (iOS)</button>
+        <button type="button" id="player-copy-url-btn" class="bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap flex-shrink-0" title="Copy stream link">Copy Link</button>
+      </div>
+    </div>
+
+    <div id="player-error-banner" class="hidden flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-red-950/90 border-b border-red-500/40 text-xs text-red-100">
+      <span id="player-error-text" class="flex-1 min-w-[200px]"></span>
+      <div class="flex gap-2 flex-shrink-0">
+        <button type="button" id="player-retry-btn" class="bg-[#e50914] hover:bg-[#c40812] text-white px-3 py-1 rounded-md font-semibold">Retry</button>
+        <button type="button" id="player-vlc-fallback-btn" class="hidden bg-zinc-800 text-white px-3 py-1 rounded-md font-semibold">Open in VLC</button>
+        <button type="button" id="player-copy-fallback-btn" class="bg-white/15 px-3 py-1 rounded-md font-semibold text-white">Copy Link</button>
+      </div>
+    </div>
+
+    <div id="player-stage" class="relative flex-1 bg-black flex items-center justify-center min-h-0 overflow-hidden select-none">
+      <video id="video-player" class="hidden w-full h-full max-h-full object-contain bg-black" playsinline crossorigin="anonymous"></video>
+      <div id="artplayer-container" class="hidden w-full h-full"></div>
+      <div id="movi-container" class="hidden w-full h-full"></div>
+
+      <div id="player-buffer-spinner" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center z-[5]">
+        <div class="w-10 h-10 border-4 border-[#e50914] border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL -->
+  <dialog id="account-modal" class="modal-dialog">
+    <div class="surface-panel rounded-xl p-5 text-white w-full max-w-md shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-semibold">Profile &amp; Library</h3>
+        <button type="button" data-close-dialog="account-modal" class="text-zinc-400 hover:text-white text-xl leading-none px-1">&times;</button>
+      </div>
+      <form id="profile-name-form" class="flex gap-2 mb-4">
+        <input type="text" id="profile-name-input" maxlength="40" placeholder="Profile name..." class="flex-1 bg-[#09090b] border border-white/10 rounded-md px-3 py-2 text-sm text-white outline-none focus:border-white/30">
+        <button type="submit" class="bg-white hover:bg-zinc-200 text-black font-semibold px-4 py-2 rounded-md text-sm">Save</button>
+      </form>
+      <div id="account-summary" class="text-xs text-zinc-300 space-y-1.5 mb-4 bg-[#09090b] rounded-md p-3.5 border border-white/10"></div>
+      <div id="ios-install-guide" class="text-xs text-zinc-400 bg-[#09090b] rounded-md p-3.5 border border-white/10 mb-4 leading-relaxed">
+        <div class="text-zinc-200 font-semibold mb-1">iPhone &amp; iPad App Setup</div>
+        Open this site in Safari, tap <strong class="text-zinc-200">Share</strong> and choose <strong class="text-zinc-200">Add to Home Screen</strong> (no jailbreak needed). For MKV or AC-3 audio dubs on iOS, install free <strong class="text-zinc-200">VLC for Mobile</strong> or <strong class="text-zinc-200">Outplayer</strong> and tap Open in VLC.
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="account-refresh-btn" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 font-medium py-2.5 rounded-md text-sm transition">Refresh Library</button>
+        <button type="button" id="account-clear-history-btn" class="bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-white/10 font-medium px-3.5 py-2.5 rounded-md text-sm transition">Clear History</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/vendor/hls.min.js"></script>
+  <script src="/vendor/artplayer.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

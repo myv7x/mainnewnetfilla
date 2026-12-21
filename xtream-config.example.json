@@ -1,0 +1,7 @@
+{
+  "profileName": "NetFilla",
+  "serverUrl": "http://your-provider-domain.com:8080",
+  "username": "your_username",
+  "password": "your_password",
+  "output": "m3u8"
+}

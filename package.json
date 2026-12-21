@@ -1,0 +1,15 @@
+{
+  "name": "iptv-smart-player-web",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "NetFilla IPTV Smart Player desktop & web app (Xtream Codes progressive loader, VOD/Series Netflix-style UI, VLC launcher, Live TV, M3U)",
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "node desktop-app.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
